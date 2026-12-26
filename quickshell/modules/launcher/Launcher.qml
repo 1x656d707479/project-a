@@ -124,12 +124,6 @@ Scope {
 
     NotesWindow {}
 
-    HyprlandFocusGrab {
-        windows: [popup]
-        active: UiState.launcherOpen
-        onCleared: UiState.launcherOpen = false
-    }
-
     PanelWindow {
         id: popup
 
