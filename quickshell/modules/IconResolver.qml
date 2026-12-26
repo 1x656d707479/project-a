@@ -42,7 +42,9 @@ Item {
         const text = String(source || "")
         if (text.length === 0)
             return false
-        return monoThemes.some(name => text.indexOf("/icons/" + name + "/") >= 0)
+        if (!monoThemes.some(name => text.indexOf("/icons/" + name + "/") >= 0))
+            return false
+        return !/\/icons\/(breeze|papirus)/i.test(text) || /-symbolic\.|\/actions\//.test(text)
     }
 
     function setTheme(name) {
