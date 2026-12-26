@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import QtQuick
 import "ScriptRunner.qml"
 import "Theme.qml"
+import "FrameState.qml"
 
 Item {
     id: root
@@ -29,13 +30,35 @@ Item {
     }
 
     function barBottom(screenName, barHeight) {
-        return isCovered(screenName) ? 0 : Math.max(barHeight, reservedTop(screenName))
+        return isCovered(screenName) ? 0 : Math.max(barHeight, reservedTop(screenName)) + topLip(screenName, barHeight)
+    }
+
+    function filledGap(screenName, distance) {
+        FrameState.revision
+        if (!FrameState.active || !Theme.magneticCorners || isCovered(screenName))
+            return 0
+        const gaps = FrameState.windowsFor(screenName)
+            .filter(w => w.floating === false)
+            .map(distance)
+            .filter(g => g > 0 && g <= FrameState.gapsOut + 4)
+        return gaps.length > 0 ? Math.round(Math.min(...gaps)) : 0
+    }
+
+    function topLip(screenName, barHeight) {
+        const line = Math.max(barHeight, reservedTop(screenName))
+        return filledGap(screenName, w => w.y - line)
+    }
+
+    function sideLip(screen) {
+        const line = screen.width - Theme.screenBorderWidth
+        return filledGap(screen.name, w => line - w.x - w.w)
     }
 
     function below(window) {
         if (!window)
             return 0
-        return offset(window.screen ? window.screen.name : "", window.height)
+        const name = window.screen ? window.screen.name : ""
+        return offset(name, window.height + topLip(name, window.height))
     }
 
     function coveredBy(window) {
@@ -43,7 +66,9 @@ Item {
     }
 
     function bleed(window) {
-        return coveredBy(window) ? 0 : Theme.popupEdgeBleed
+        if (coveredBy(window))
+            return 0
+        return Theme.popupEdgeBleed - (window && window.screen ? sideLip(window.screen) : 0)
     }
 
     function parse(text) {
