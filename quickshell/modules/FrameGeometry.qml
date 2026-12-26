@@ -116,9 +116,14 @@ QtObject {
         }
     }
 
-    function seams(rects, opts, out) {
+    function seamReach(room, width, tol) {
+        return room > width && room <= tol ? room : width
+    }
+
+    function seams(rects, inner, opts, out) {
         const seam = opts.seam || 0
         const rounding = opts.rounding
+        const tol = opts.tolerance
         if (seam <= 0)
             return
         for (let i = 0; i < rects.length; ++i) {
@@ -153,10 +158,13 @@ QtObject {
                     continue
                 const tag = i + "-" + j + edgeA
                 if (width > 0) {
-                    if (edgeA === "right")
-                        pushBridge(out, rects, tag + "s", a.x + a.w, lo - width, width, hi - lo + 2 * width)
+                    const upright = edgeA === "right"
+                    const start = lo - seamReach(lo - (upright ? inner.t : inner.l), width, tol)
+                    const end = hi + seamReach((upright ? inner.b : inner.r) - hi, width, tol)
+                    if (upright)
+                        pushBridge(out, rects, tag + "s", a.x + a.w, start, width, end - start)
                     else
-                        pushBridge(out, rects, tag + "s", lo - width, a.y + a.h, hi - lo + 2 * width, width)
+                        pushBridge(out, rects, tag + "s", start, a.y + a.h, end - start, width)
                 }
                 if (rounding <= 0)
                     continue
@@ -180,7 +188,7 @@ QtObject {
         const rounding = opts.rounding
         const seam = opts.seam || 0
         const out = []
-        seams(rects, opts, out)
+        seams(rects, inner, opts, out)
         for (let index = 0; index < rects.length; ++index) {
             const rect = rects[index]
             for (const side of sides(inner)) {
@@ -197,8 +205,9 @@ QtObject {
                     continue
                 const ends = [{ at: we.lo, sign: -1, sideEdge: side.from, other: side.to }, { at: we.hi, sign: 1, sideEdge: side.to, other: side.from }]
                 if (g > 0) {
-                    const a = point(side.edge, we.pos, lo)
-                    const b = point(side.edge, side.line, hi)
+                    const upright = side.edge === "left" || side.edge === "right"
+                    const a = point(side.edge, we.pos, upright && lo - side.from <= tol ? side.from : lo)
+                    const b = point(side.edge, side.line, upright && side.to - hi <= tol ? side.to : hi)
                     out.push({ key: index + side.edge + "b", kind: "bridge", x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) })
                 }
                 for (const e of ends) {
