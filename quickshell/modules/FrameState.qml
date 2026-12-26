@@ -51,7 +51,10 @@ Item {
         const monitors = FrameGeometry.monitorMap(snapshot.monitors || [])
         windows = FrameGeometry.buildWindows(snapshot.clients || [], monitors)
         fullscreen = FrameGeometry.fullscreenMonitors(snapshot.clients || [], monitors)
-        moving = Object.fromEntries((snapshot.monitors || []).map(m => [m.name, m.moving === true]))
+        const sliding = {}
+        for (const m of snapshot.monitors || [])
+            sliding[m.name] = m.moving === true
+        moving = sliding
         revision++
     }
 
