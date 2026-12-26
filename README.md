@@ -4,6 +4,24 @@ A QML desktop shell for [Quickshell](https://quickshell.org) and Hyprland: bar, 
 
 **This is an alpha.** Expect bugs. It has been used mainly on one Arch laptop.
 
+## Screenshots
+
+![Workspace swipe, launcher, popups and wallpaper colors](screenshots/demo.gif)
+
+![Desktop with the bar and the frame](screenshots/desktop.png)
+
+| Quick settings | Settings |
+|---|---|
+| ![Quick settings popup](screenshots/quick-settings.png) | ![Settings window](screenshots/settings.png) |
+
+The launcher searches applications, settings and files:
+
+![Launcher with search results](screenshots/launcher.png)
+
+The magnetic frame fills the gaps between tiled windows:
+
+![Two tiled windows joined by the frame](screenshots/magnetic-frame.png)
+
 ## Requirements
 
 - Arch Linux or a derivative
