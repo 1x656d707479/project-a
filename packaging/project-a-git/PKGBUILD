@@ -53,6 +53,16 @@ package() {
 #!/bin/sh
 PA_BIN=/usr/lib/project-a/pa
 export PA_BIN
+if [ "$1" = restart ]; then
+    quickshell kill -p /usr/share/project-a >/dev/null 2>&1
+    tries=0
+    while [ "$tries" -lt 50 ] && quickshell list -p /usr/share/project-a >/dev/null 2>&1; do
+        sleep 0.1
+        tries=$((tries + 1))
+    done
+    cd "$HOME" || exit 1
+    exec quickshell -p /usr/share/project-a -n -d
+fi
 exec quickshell -p /usr/share/project-a "$@"
 END
 }
