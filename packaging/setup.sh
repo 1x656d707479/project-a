@@ -1,0 +1,347 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+self=$(readlink -f "${BASH_SOURCE[0]}")
+here=$(dirname "$self")
+stamp=$(date +%Y%m%d-%H%M%S)
+config_home=${XDG_CONFIG_HOME:-$HOME/.config}
+data_home=${XDG_DATA_HOME:-$HOME/.local/share}
+cache_home=${XDG_CACHE_HOME:-$HOME/.cache}
+shell_dest=$config_home/quickshell
+pa_dest=$data_home/project-a/bin/pa
+build_dir=$cache_home/project-a/target
+build_src=$cache_home/project-a/src
+hypr_dir=$config_home/hypr
+hypr_main=$hypr_dir/hyprland.lua
+hypr_mine=$hypr_dir/project-a.lua
+dry=0
+lang=en
+mode=source
+code=
+rust=
+variant=folder
+has_files=0
+wanted=()
+autostart=0
+
+case ${1:-} in
+    "") ;;
+    --dry-run) dry=1 ;;
+    -h | --help)
+        echo "Usage: $(basename "$0") [--dry-run]"
+        exit 0
+        ;;
+    *)
+        echo "unknown option: $1" >&2
+        exit 2
+        ;;
+esac
+
+t() {
+    if [[ $lang == ru ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi
+}
+
+say() {
+    printf '%s\n' "$(t "$1" "$2")"
+}
+
+title() {
+    printf '\n== %s\n' "$(t "$1" "$2")"
+}
+
+die() {
+    printf '%s\n' "$(t "$1" "$2")" >&2
+    exit 1
+}
+
+ask() {
+    local hint reply
+    if [[ $3 == y ]]; then hint='[Y/n]'; else hint='[y/N]'; fi
+    while true; do
+        read -r -p "$(t "$1" "$2") $hint " reply || die "Ввод закрыт, выхожу." "Input closed, exiting."
+        case ${reply:-$3} in
+            y | Y | yes | д | Д | да) return 0 ;;
+            n | N | no | н | Н | нет) return 1 ;;
+        esac
+    done
+}
+
+run() {
+    if ((dry)); then
+        printf '  [dry-run] %s\n' "${*@Q}"
+    else
+        "$@"
+    fi
+}
+
+choose_language() {
+    local fallback=2 reply
+    if [[ ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} == ru* ]]; then fallback=1; fi
+    read -r -p "Язык / Language: 1) Русский  2) English [$fallback] " reply || exit 1
+    if [[ ${reply:-$fallback} == 1 ]]; then lang=ru; else lang=en; fi
+}
+
+find_sources() {
+    local dir candidates
+    if [[ $here == /usr/* && -f /usr/share/project-a/shell.qml ]]; then
+        mode=package
+        return 0
+    fi
+    if [[ -n ${PROJECT_A_CODE:-} ]]; then
+        candidates=("$PROJECT_A_CODE")
+    else
+        candidates=("$here/../quickshell" "$here/../../quickshell-code")
+    fi
+    for dir in "${candidates[@]}"; do
+        if [[ -f $dir/shell.qml ]]; then
+            code=$(cd "$dir" && pwd -P)
+            break
+        fi
+    done
+    [[ -n $code ]] || die "Не найден код оболочки (shell.qml). Укажите путь: PROJECT_A_CODE=/путь bash setup.sh" "The shell code (shell.qml) was not found. Set the path: PROJECT_A_CODE=/path bash setup.sh"
+    dir=${PROJECT_A_RUST:-$here/../rust}
+    [[ -f $dir/Cargo.toml ]] || die "Не найден rust/Cargo.toml. Укажите путь: PROJECT_A_RUST=/путь bash setup.sh" "rust/Cargo.toml was not found. Set the path: PROJECT_A_RUST=/path bash setup.sh"
+    rust=$(cd "$dir" && pwd -P)
+}
+
+choose_variant() {
+    local branch options=() i reply
+    if [[ $mode == package ]]; then
+        if [[ -d /usr/share/project-a/modules/files ]]; then has_files=1; fi
+        return 0
+    fi
+    if [[ ! -e $shell_dest || $(readlink -f "$shell_dest") != "$code" ]]; then
+        for branch in stable unstable personal; do
+            if git -C "$code" rev-parse -q --verify "refs/heads/$branch" >/dev/null 2>&1 && git -C "$rust" rev-parse -q --verify "refs/heads/$branch" >/dev/null 2>&1; then
+                options+=("$branch")
+            fi
+        done
+    fi
+    if ((${#options[@]} > 1)); then
+        title "Версия" "Version"
+        for i in "${!options[@]}"; do
+            case ${options[i]} in
+                stable) printf '%s) stable: %s\n' "$((i + 1))" "$(t "без файлового менеджера" "without the file manager")" ;;
+                unstable) printf '%s) unstable: %s\n' "$((i + 1))" "$(t "всё, включая непроверенное и файловый менеджер" "everything, including untested parts and the file manager")" ;;
+                personal) printf '%s) personal: %s\n' "$((i + 1))" "$(t "unstable и личные модули" "unstable and the personal modules")" ;;
+            esac
+        done
+        while true; do
+            read -r -p "$(t "Какую поставить?" "Which one?") [1] " reply || die "Ввод закрыт, выхожу." "Input closed, exiting."
+            reply=${reply:-1}
+            if [[ $reply =~ ^[1-9]$ ]] && ((reply <= ${#options[@]})); then break; fi
+        done
+        variant=${options[reply - 1]}
+    fi
+    if [[ $variant == folder ]]; then
+        if [[ -d $code/modules/files ]]; then has_files=1; fi
+    elif git -C "$code" cat-file -e "$variant:./modules/files/FileManager.qml" 2>/dev/null; then
+        has_files=1
+    fi
+}
+
+group() {
+    local fallback=$1 ru=$2 en=$3 missing
+    shift 3
+    missing=$(pacman -T "$@" || true)
+    if [[ -z $missing ]]; then
+        printf '\n%s: %s\n' "$(t "$ru" "$en")" "$(t "всё уже установлено" "already installed")"
+        return 0
+    fi
+    printf '\n%s\n  %s %s\n' "$(t "$ru" "$en")" "$(t "не хватает:" "missing:")" "${missing//$'\n'/ }"
+    if ask "  Установить?" "  Install?" "$fallback"; then
+        mapfile -t -O "${#wanted[@]}" wanted <<<"$missing"
+    fi
+    return 0
+}
+
+choose_packages() {
+    title "Зависимости" "Dependencies"
+    say "То, что уже стоит, пропускается." "Packages that are already installed are skipped."
+    group y "Основа (без неё оболочка не запустится)" "Core (the shell does not start without it)" \
+        quickshell hyprland adwaita-fonts adwaita-icon-theme ttf-jetbrains-mono-nerd pipewire polkit fontconfig coreutils tar file desktop-file-utils xdg-user-dirs kitty
+    if [[ $mode == source ]] && ! command -v cargo >/dev/null; then
+        group y "Rust для сборки помощника pa" "Rust to build the pa helper" rust
+    fi
+    group y "Буфер обмена, палитра обоев, открытие папок и дисков" "Clipboard, wallpaper palette, opening folders and drives" \
+        wl-clipboard ffmpeg imagemagick xdg-utils glib2 gtk3 udisks2 util-linux
+    if ((has_files)); then
+        group y "Файловый менеджер: архивы и корзина" "File manager: archives and trash" libarchive trash-cli
+    fi
+    group y "Окна «Открыть» и «Сохранить» (порталы)" "Open and Save dialogs (portals)" \
+        xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland
+    group y "Снимки и запись экрана" "Screenshots and screen recording" \
+        grim slurp hyprpicker tesseract tesseract-data-eng tesseract-data-rus sound-theme-freedesktop ffmpeg wl-clipboard
+    group y "Сеть, Bluetooth, звук, яркость, питание" "Network, Bluetooth, sound, brightness, power" \
+        networkmanager iw bluez-utils brightnessctl power-profiles-daemon wireplumber libpulse alsa-utils libnotify libcanberra xkeyboard-config pciutils procps-ng
+    group y "Обои (картинки)" "Wallpapers (pictures)" swaybg awww zenity
+    group n "Видеообои (пакет из AUR, собирается на месте)" "Video wallpapers (an AUR package, built locally)" mpvpaper
+    group n "Обои Wallpaper Engine (из AUR, долгая и тяжёлая сборка)" "Wallpaper Engine wallpapers (AUR, a long and heavy build)" linux-wallpaperengine-git
+    group n "VPN, Tor и Xray (Xray из AUR)" "VPN, Tor and Xray (Xray is from the AUR)" tor wireguard-tools curl zbar xray-bin
+    group n "Принтеры, камеры, тема Qt и прочее" "Printers, cameras, the Qt theme and other extras" cups v4l-utils kvantum hyprshutdown wlr-randr
+}
+
+install_packages() {
+    local p repo=() aur=()
+    ((${#wanted[@]})) || return 0
+    mapfile -t wanted < <(printf '%s\n' "${wanted[@]}" | sort -u)
+    title "Установка пакетов" "Installing packages"
+    printf '%s\n' "${wanted[*]}"
+    if command -v yay >/dev/null; then
+        run yay -S --needed "${wanted[@]}" || ask "Установка не прошла. Продолжить без этих пакетов?" "The installation failed. Continue without these packages?" n || exit 1
+        return 0
+    fi
+    for p in "${wanted[@]}"; do
+        if pacman -Si "$p" &>/dev/null; then repo+=("$p"); else aur+=("$p"); fi
+    done
+    if ((${#repo[@]})); then
+        run sudo pacman -S --needed "${repo[@]}" || ask "Установка не прошла. Продолжить без этих пакетов?" "The installation failed. Continue without these packages?" n || exit 1
+    fi
+    if ((${#aur[@]})); then
+        say "yay не найден. Эти пакеты из AUR установите вручную: ${aur[*]}" "yay was not found. Install these AUR packages by hand: ${aur[*]}"
+    fi
+}
+
+build_pa() {
+    local jobs=() source=$rust
+    title "Помощник pa (без него настройки не сохраняются)" "The pa helper (settings are not saved without it)"
+    ask "Собрать и установить pa в $pa_dest?" "Build pa and install it to $pa_dest?" y || return 0
+    if ask "Беречь ресурсы: собирать в 2 потока (дольше, но легче для компьютера)?" "Save resources: build with 2 jobs (slower but lighter)?" y; then
+        jobs=(-j 2)
+    fi
+    if ! command -v cargo >/dev/null && ((!dry)); then
+        die "Нет cargo. Установите пакет rust и запустите настройку снова." "cargo is missing. Install the rust package and run the setup again."
+    fi
+    if [[ $variant != folder ]]; then
+        source=$build_src
+        if ((dry)); then
+            say "  [dry-run] исходники pa из ветки $variant в $build_src" "  [dry-run] pa sources from branch $variant to $build_src"
+        else
+            rm -rf -- "$build_src"
+            mkdir -p "$build_src"
+            git -C "$rust" archive "$variant" | tar -x -C "$build_src"
+        fi
+    fi
+    run cargo build --release --locked "${jobs[@]}" --manifest-path "$source/Cargo.toml" --target-dir "$build_dir"
+    run install -Dm755 "$build_dir/release/pa" "$pa_dest.new"
+    run mv "$pa_dest.new" "$pa_dest"
+}
+
+install_shell() {
+    local fallback=y backup="" stage
+    title "Конфиг Quickshell" "Quickshell config"
+    if [[ -e $shell_dest && $(readlink -f "$shell_dest") == "$code" ]]; then
+        say "Код уже лежит в $shell_dest, копировать нечего." "The code is already in $shell_dest, nothing to copy."
+        return 0
+    fi
+    if [[ -e $shell_dest || -L $shell_dest ]]; then
+        if [[ -e $shell_dest/.git ]]; then
+            fallback=n
+            say "Внимание: $shell_dest это git-репозиторий, возможно ваша рабочая копия." "Warning: $shell_dest is a git repository, possibly your working copy."
+        fi
+        backup=$shell_dest.backup-$stamp
+        say "Папка $shell_dest уже есть. Она будет переименована в $backup, ничего не удаляется." "$shell_dest exists. It will be renamed to $backup, nothing is deleted."
+        ask "Заменить?" "Replace it?" "$fallback" || return 0
+    else
+        ask "Установить конфиг в $shell_dest?" "Install the config into $shell_dest?" y || return 0
+    fi
+    if ((dry)); then
+        say "  [dry-run] копирование ($variant) из $code в $shell_dest" "  [dry-run] copy ($variant) from $code to $shell_dest"
+        return 0
+    fi
+    mkdir -p "$config_home"
+    stage=$(mktemp -d "$shell_dest.new.XXXXXX")
+    if [[ $variant != folder ]]; then
+        git -C "$code" archive "$variant" shell.qml modules locales sounds | tar -x -C "$stage"
+    else
+        cp -r "$code/shell.qml" "$code/modules" "$code/locales" "$code/sounds" "$stage/"
+    fi
+    find "$stage" -type d -exec chmod 755 {} +
+    find "$stage" -type f -exec chmod 644 {} +
+    if [[ -n $backup ]]; then mv "$shell_dest" "$backup"; fi
+    mv "$stage" "$shell_dest"
+    say "Установлено в $shell_dest" "Installed into $shell_dest"
+}
+
+setup_hyprland() {
+    local cmd=$1 lines=()
+    title "Hyprland" "Hyprland"
+    if [[ ! -f $hypr_main ]]; then
+        if [[ -f $hypr_dir/hyprland.conf ]]; then
+            say "У вас конфиг старого формата (hyprland.conf). Project A работает только с конфигом на Lua (hyprland.lua), поэтому автозапуск и клавиши не настроены." "You have the old config format (hyprland.conf). Project A needs a Lua config (hyprland.lua), so autostart and key bindings were not set up."
+        else
+            say "Нет файла $hypr_main. Запустите Hyprland один раз (он создаст файл) и повторите настройку." "$hypr_main does not exist. Start Hyprland once (it creates the file) and run the setup again."
+        fi
+        return 0
+    fi
+    if ask "Запускать оболочку при входе в Hyprland?" "Start the shell when Hyprland starts?" y; then
+        autostart=1
+        lines+=('hl.on("hyprland.start", function()' "    hl.exec_cmd(\"$cmd\")" 'end)')
+    fi
+    if ask "Клавиши: Super+Space лаунчер, Super+Shift+V буфер обмена?" "Keys: Super+Space launcher, Super+Shift+V clipboard?" y; then
+        lines+=(
+            "hl.bind(\"SUPER + SPACE\", hl.dsp.exec_cmd(\"$cmd ipc call launcher toggle\"))"
+            "hl.bind(\"SUPER + SHIFT + V\", hl.dsp.exec_cmd(\"$cmd ipc call ui toggle clipboard\"))"
+        )
+    fi
+    if ((has_files)) && ask "Клавиша Super+Shift+E для файлового менеджера?" "Super+Shift+E for the file manager?" y; then
+        lines+=("hl.bind(\"SUPER + SHIFT + E\", hl.dsp.exec_cmd(\"$cmd ipc call files toggle\"))")
+    fi
+    if ask "Снимки экрана: Print (весь экран), Ctrl+Print (область), Shift+Print (меню)?" "Screenshots: Print (screen), Ctrl+Print (region), Shift+Print (menu)?" y; then
+        lines+=(
+            "hl.bind(\"Print\", hl.dsp.exec_cmd(\"$cmd ipc call screenshot screen\"))"
+            "hl.bind(\"CTRL + Print\", hl.dsp.exec_cmd(\"$cmd ipc call screenshot window\"))"
+            "hl.bind(\"SHIFT + Print\", hl.dsp.exec_cmd(\"$cmd ipc call screenshot menu\"))"
+        )
+    fi
+    ((${#lines[@]})) || return 0
+    if ((dry)); then
+        say "  [dry-run] будет записан $hypr_mine:" "  [dry-run] would write $hypr_mine:"
+        printf '    %s\n' "${lines[@]}"
+    else
+        if [[ -f $hypr_mine ]]; then cp -p "$hypr_mine" "$hypr_mine.backup-$stamp"; fi
+        printf '%s\n' "${lines[@]}" >"$hypr_mine"
+    fi
+    if ! grep -qE '^[[:space:]]*require\(.project-a.\)' "$hypr_main"; then
+        run cp -p "$hypr_main" "$hypr_main.backup-$stamp"
+        if ((dry)); then
+            say "  [dry-run] в конец $hypr_main добавится require(\"project-a\")" "  [dry-run] require(\"project-a\") would be appended to $hypr_main"
+        else
+            printf '\nrequire("project-a")\n' >>"$hypr_main"
+        fi
+    fi
+}
+
+main() {
+    local cmd=qs
+    choose_language
+    ((EUID != 0)) || die "Запускайте от обычного пользователя, без sudo." "Run this as a normal user, without sudo."
+    command -v pacman >/dev/null || die "Нужен Arch или Manjaro (pacman не найден)." "Arch or Manjaro is required (pacman was not found)."
+    find_sources
+    title "Настройка Project A" "Project A setup"
+    if [[ $mode == package ]]; then
+        cmd=project-a
+        say "Файлы уже установлены пакетом. Здесь только зависимости и Hyprland." "The files are installed by the package. Only dependencies and Hyprland are set up here."
+    else
+        say "Код: $code" "Code: $code"
+        say "Rust: $rust" "Rust: $rust"
+    fi
+    if ((dry)); then say "Пробный режим: ничего не меняется." "Dry run: nothing is changed."; fi
+    choose_variant
+    choose_packages
+    install_packages
+    if [[ $mode == source ]]; then
+        build_pa
+        install_shell
+    fi
+    setup_hyprland "$cmd"
+    title "Готово" "Done"
+    if ((autostart)); then
+        say "Выйдите из сеанса и войдите в Hyprland: оболочка запустится сама." "Log out and log in to Hyprland: the shell starts by itself."
+    else
+        say "Автозапуск не настроен. Запуск из Hyprland: $cmd" "Autostart is not set up. To start from Hyprland: $cmd"
+    fi
+    say "Если панель не появилась, откройте терминал (в стандартном конфиге Super+Q) и посмотрите: $cmd log" "If the bar does not appear, open a terminal (Super+Q in the default config) and check: $cmd log"
+}
+
+main

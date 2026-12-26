@@ -1,0 +1,25 @@
+module system
+singleton InputSettings 1.0 InputSettings.qml
+singleton SoundSettings 1.0 SoundSettings.qml
+singleton DisplaySettings 1.0 DisplaySettings.qml
+DisplayConfirm 1.0 DisplayConfirm.qml
+singleton HyprEval 1.0 HyprEval.qml
+singleton AccessibilitySettings 1.0 AccessibilitySettings.qml
+TaskQueue 1.0 TaskQueue.qml
+singleton BluetoothSettings 1.0 BluetoothSettings.qml
+singleton NetworkSettings 1.0 NetworkSettings.qml
+singleton StorageSettings 1.0 StorageSettings.qml
+singleton CameraSettings 1.0 CameraSettings.qml
+singleton PrinterSettings 1.0 PrinterSettings.qml
+singleton DefaultApps 1.0 DefaultApps.qml
+singleton NotificationSettings 1.0 NotificationSettings.qml
+singleton OsdState 1.0 OsdState.qml
+singleton WindowSettings 1.0 WindowSettings.qml
+singleton VpnSettings 1.0 VpnSettings.qml
+singleton XrayProfiles 1.0 XrayProfiles.qml
+singleton ProxySettings 1.0 ProxySettings.qml
+singleton TorSettings 1.0 TorSettings.qml
+singleton NetClients 1.0 NetClients.qml
+singleton AppearanceDraft 1.0 AppearanceDraft.qml
+singleton DisplayLayout 1.0 DisplayLayout.qml
+singleton KeyboardLayout 1.0 KeyboardLayout.qml

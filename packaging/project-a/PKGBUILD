@@ -1,0 +1,49 @@
+# Maintainer: 1x656d707479 <2x656d707479@gmail.com>
+pkgname=project-a
+pkgver=0.6.4
+pkgrel=1
+pkgdesc='QML desktop shell for Quickshell and Hyprland (alpha)'
+arch=('x86_64')
+url='https://github.com/1x656d707479/project-a'
+license=('GPL-3.0-only')
+depends=('quickshell' 'hyprland>=0.57' 'adwaita-fonts' 'adwaita-icon-theme' 'ttf-jetbrains-mono-nerd' 'pipewire' 'polkit'
+         'fontconfig' 'coreutils' 'tar' 'file' 'desktop-file-utils' 'xdg-user-dirs' 'xdg-utils')
+makedepends=('cargo' 'git')
+optdepends=('kitty: open in terminal'
+            'wl-clipboard: clipboard history'
+            'grim: screenshots'
+            'slurp: screen share area'
+            'ffmpeg: screen recording and wallpaper palette'
+            'networkmanager: Wi-Fi'
+            'bluez-utils: Bluetooth'
+            'brightnessctl: screen brightness'
+            'swaybg: wallpapers')
+conflicts=('project-a-git')
+options=('!debug')
+install=$pkgname.install
+source=("project-a::git+${PROJECT_A_REPO:-$url.git}#tag=v$pkgver")
+sha256sums=('SKIP')
+
+prepare() {
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --manifest-path project-a/rust/Cargo.toml --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    export RUSTUP_TOOLCHAIN=stable
+    cargo build --frozen --release --manifest-path project-a/rust/Cargo.toml --target-dir target
+}
+
+package() {
+    install -Dm755 target/release/pa "$pkgdir/usr/lib/project-a/pa"
+    install -d "$pkgdir/usr/share/project-a"
+    cp -r --no-preserve=mode project-a/quickshell/{shell.qml,modules,locales,sounds} "$pkgdir/usr/share/project-a/"
+    install -Dm755 project-a/packaging/setup.sh "$pkgdir/usr/bin/project-a-setup"
+    install -Dm644 project-a/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm755 /dev/stdin "$pkgdir/usr/bin/project-a" <<'END'
+#!/bin/sh
+PA_BIN=/usr/lib/project-a/pa
+export PA_BIN
+exec quickshell -p /usr/share/project-a "$@"
+END
+}
