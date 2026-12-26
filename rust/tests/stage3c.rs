@@ -544,6 +544,12 @@ fn frame_snapshot_keeps_the_needed_fields() {
         )
     );
     assert!(slim(&parse("{}").unwrap(), &clients).is_none());
+    let sliding = parse(r#"[{"id":0,"name":"M","solitaryBlockedBy":["WINDOWED","OFFSET"]}]"#).unwrap();
+    let still = parse(r#"[{"id":0,"name":"M","solitaryBlockedBy":["WINDOWED"]}]"#).unwrap();
+    let none = parse("[]").unwrap();
+    let text = |m| slim(m, &none).unwrap().compact_sorted();
+    assert!(text(&sliding).contains(r#""moving":true"#));
+    assert!(!text(&still).contains("moving"));
 }
 
 #[test]

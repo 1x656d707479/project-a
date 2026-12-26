@@ -1,7 +1,7 @@
 # Maintainer: 1x656d707479 <2x656d707479@gmail.com>
 pkgname=project-a-git
-pkgver=0.6.4
-pkgrel=5
+pkgver=0.6.5
+pkgrel=1
 pkgdesc='QML desktop shell for Quickshell and Hyprland (alpha, unstable branch with the file manager)'
 arch=('x86_64')
 url='https://github.com/1x656d707479/project-a'
