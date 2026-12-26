@@ -13,7 +13,7 @@ Item {
 
     readonly property var pieces: {
         FrameState.revision
-        if (!Theme.magneticCorners)
+        if (!Theme.magneticCorners || FrameState.movingOn(root.monitorName))
             return []
         return FrameGeometry.pieces(FrameState.windowsFor(root.monitorName), FrameGeometry.innerRect(root.width, root.height, root.frameBorder, root.frameTop), {
             tolerance: FrameState.gapsOut + 4,

@@ -45,6 +45,13 @@ fn ident(value: Option<&Value>) -> Value {
     }
 }
 
+fn sliding(monitor: &Value) -> bool {
+    match monitor.get("solitaryBlockedBy") {
+        Some(Value::List(reasons)) => reasons.iter().any(|r| r.text() == Some("OFFSET")),
+        _ => false,
+    }
+}
+
 fn map(items: Vec<(&str, Value)>) -> Value {
     Value::Map(items.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
@@ -58,7 +65,7 @@ pub fn slim(monitors: &Value, clients: &Value) -> Option<Value> {
         if !m.is_map() {
             return None;
         }
-        mons.push(map(vec![
+        let mut fields = vec![
             ("id", field(m, "id", Value::Null)),
             ("name", field(m, "name", Value::Null)),
             ("x", field(m, "x", Value::Null)),
@@ -77,7 +84,11 @@ pub fn slim(monitors: &Value, clients: &Value) -> Option<Value> {
                     ("name", label(m.get("specialWorkspace"))),
                 ]),
             ),
-        ]));
+        ];
+        if sliding(m) {
+            fields.push(("moving", Value::Bool(true)));
+        }
+        mons.push(map(fields));
     }
     let mut cls = Vec::new();
     for c in clients {

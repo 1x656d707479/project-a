@@ -11,6 +11,7 @@ Item {
 
     property var windows: ({})
     property var fullscreen: ({})
+    property var moving: ({})
     property int revision: 0
     property int gapsOut: 0
     property int gapsIn: 0
@@ -26,6 +27,10 @@ Item {
 
     function fullscreenOn(name) {
         return fullscreen[name] === true
+    }
+
+    function movingOn(name) {
+        return moving[name] === true
     }
 
     function windowsFor(name) {
@@ -46,6 +51,7 @@ Item {
         const monitors = FrameGeometry.monitorMap(snapshot.monitors || [])
         windows = FrameGeometry.buildWindows(snapshot.clients || [], monitors)
         fullscreen = FrameGeometry.fullscreenMonitors(snapshot.clients || [], monitors)
+        moving = Object.fromEntries((snapshot.monitors || []).map(m => [m.name, m.moving === true]))
         revision++
     }
 
@@ -55,6 +61,7 @@ Item {
         } else {
             windows = ({})
             fullscreen = ({})
+            moving = ({})
             revision++
         }
     }
