@@ -4,6 +4,6 @@ post_install() {
 }
 
 post_upgrade() {
-    echo "Project A: restart the shell to use the new version."
-    echo "Project A: перезапустите оболочку, чтобы заработала новая версия."
+    echo "Project A: run 'project-a restart' to use the new version, no logout needed."
+    echo "Project A: чтобы заработала новая версия, выполните 'project-a restart', выходить из сеанса не нужно."
 }

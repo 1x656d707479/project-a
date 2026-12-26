@@ -840,6 +840,8 @@ FloatingWindow {
                         }
                     }
                 }
+
+                AboutLinks {}
             }
         }
     }

@@ -3,6 +3,7 @@ Settings 1.0 Settings.qml
 SettingsApp 1.0 SettingsApp.qml
 singleton SettingsCatalog 1.0 SettingsCatalog.qml
 SettingsItem 1.0 SettingsItem.qml
+AboutLinks 1.0 AboutLinks.qml
 AppearanceThemes 1.0 AppearanceThemes.qml
 ThemeCard 1.0 ThemeCard.qml
 WallpaperHow 1.0 WallpaperHow.qml
