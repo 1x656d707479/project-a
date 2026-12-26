@@ -124,6 +124,12 @@ Scope {
 
     NotesWindow {}
 
+    HyprlandFocusGrab {
+        windows: [popup]
+        active: UiState.launcherOpen
+        onCleared: UiState.launcherOpen = false
+    }
+
     PanelWindow {
         id: popup
 
@@ -138,7 +144,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
 
         property int popupOverlap: 0
-        readonly property int barHeight: BarPlace.bottom(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", BarSettings.barHeight)
+        readonly property int barHeight: BarPlace.barBottom(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", BarSettings.barHeight)
 
         anchors { top: true }
         margins { top: popup.barHeight - popup.popupOverlap }

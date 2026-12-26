@@ -28,7 +28,7 @@ Item {
         return top > 0 ? top : 0
     }
 
-    function bottom(screenName, barHeight) {
+    function barBottom(screenName, barHeight) {
         return isCovered(screenName) ? 0 : Math.max(barHeight, reservedTop(screenName))
     }
 
