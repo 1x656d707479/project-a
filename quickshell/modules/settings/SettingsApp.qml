@@ -446,7 +446,10 @@ FloatingWindow {
                 results: window.searchResults
                 searchText: window.searchText
                 onSearchEdited: (value) => window.searchText = value
-                onResultRequested: (result) => window.openResult(result)
+                onResultRequested: (result) => {
+                    window.openResult(result)
+                    headSearch.finish()
+                }
             }
 
             RowLayout {

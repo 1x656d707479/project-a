@@ -28,7 +28,48 @@ Item {
         field.focusInput()
     }
 
+    function leave() {
+        box.forceActiveFocus()
+    }
+
+    function finish() {
+        searchEdited("")
+        leave()
+    }
+
+    function follow(item) {
+        const top = item.y
+        const low = item.y + item.height - resultFlick.height
+        if (resultFlick.contentY > top)
+            resultFlick.contentY = top
+        else if (resultFlick.contentY < low)
+            resultFlick.contentY = low
+    }
+
     implicitHeight: 32
+
+    Keys.onEscapePressed: (event) => {
+        if (!box.searching && !box.inResults) {
+            event.accepted = false
+            return
+        }
+        box.finish()
+        event.accepted = true
+    }
+
+    MouseArea {
+        z: -1
+        x: -10000
+        y: -10000
+        width: 20000
+        height: 20000
+        enabled: field.inputFocused || box.inResults
+        acceptedButtons: Qt.AllButtons
+        onPressed: (mouse) => {
+            box.leave()
+            mouse.accepted = false
+        }
+    }
 
     KitField {
         id: field
@@ -55,8 +96,22 @@ Item {
                 box.searchEdited("")
                 event.accepted = true
             } else {
-                event.accepted = false
+                box.leave()
+                event.accepted = true
             }
+        }
+
+        KitIconButton {
+            objectName: "navSearchClear"
+            visible: box.searching
+            activeFocusOnTab: false
+            width: 28
+            height: 28
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            name: UiState.tr("Очистить", "Clear")
+            glyph: "󰅖"
+            onClicked: box.finish()
         }
     }
 
@@ -77,6 +132,8 @@ Item {
         clip: true
 
         Flickable {
+            id: resultFlick
+
             anchors.fill: parent
             anchors.margins: 6
             clip: true
@@ -96,6 +153,8 @@ Item {
                     model: box.searching ? box.results : []
 
                     delegate: SettingsNavItem {
+                        id: resultRow
+
                         required property var modelData
                         required property int index
 
@@ -104,7 +163,11 @@ Item {
                         subtitle: UiState.tr(modelData.sectionRu, modelData.sectionEn)
                         icon: modelData.icon
                         onActivated: box.resultRequested(modelData)
-                        onActiveFocusChanged: box.syncFocus()
+                        onActiveFocusChanged: {
+                            box.syncFocus()
+                            if (activeFocus)
+                                box.follow(resultRow)
+                        }
                     }
                 }
 

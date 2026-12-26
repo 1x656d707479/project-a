@@ -28,6 +28,28 @@ Flickable {
     contentHeight: column.implicitHeight + pad * 2
     boundsBehavior: Flickable.StopAtBounds
 
+    readonly property var focusedItem: page.Window.activeFocusItem
+
+    onFocusedItemChanged: followFocus()
+
+    function followFocus() {
+        const item = focusedItem
+        if (!item || !visible || item.height > height * 0.8)
+            return
+        let node = item.parent
+        while (node && node !== column)
+            node = node.parent
+        if (!node)
+            return
+        const at = item.mapToItem(page.contentItem, 0, 0).y
+        const top = at - stickyHeight - 24
+        const low = at + item.height + 24 - height
+        if (contentY <= top + 24 && contentY >= low - 24)
+            return
+        revealMove.to = Math.max(0, Math.min(Math.max(0, contentHeight - height), contentY > top ? top : low))
+        revealMove.restart()
+    }
+
     onCanGoBackChanged: {
         if (canGoBack && visible)
             page.forceActiveFocus()

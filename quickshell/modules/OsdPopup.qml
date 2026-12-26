@@ -23,7 +23,7 @@ PanelWindow {
             || (win.direction === "right" && !NotificationSettings.atLeft)
             || (win.direction === "left" && NotificationSettings.atLeft))
     readonly property int toastShift: Theme.toastWidth + Theme.toastGap
-    readonly property int barSpace: BarPlace.bottom(win.screen ? win.screen.name : "", BarSettings.barHeight)
+    readonly property int barSpace: BarPlace.barBottom(win.screen ? win.screen.name : "", BarSettings.barHeight)
     readonly property int pad: (win.direction === "top" ? win.barSpace + Theme.toastEdge : Theme.toastInset)
         + (win.vertical && win.towardToasts ? win.toastShift : 0)
     property real presence: OsdState.shown ? 1 : 0
