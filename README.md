@@ -38,7 +38,7 @@ yay -Bi .
 project-a-setup
 ```
 
-For `unstable`, use the folder `packaging/project-a-git` instead. `project-a-setup` asks about optional packages, autostart and key bindings. Log out and back in afterwards.
+For `unstable`, use the folder `packaging/project-a-git` instead. `project-a-setup` asks about optional packages, autostart and key bindings. Log out and back in afterwards. To change the keys later, run `project-a-setup --keys`; it also prints the lines for your own Hyprland config.
 
 To see the log, run `project-a log`.
 

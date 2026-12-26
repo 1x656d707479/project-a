@@ -11,7 +11,7 @@ Item {
     property var covered: ({})
     property var monitors: ({})
     property bool again: false
-    readonly property var events: ["fullscreen", "workspacev2", "focusedmonv2", "activespecialv2", "openwindow", "closewindow", "movewindowv2", "moveworkspacev2"]
+    readonly property var events: ["fullscreen", "workspacev2", "focusedmonv2", "activespecialv2", "openwindow", "closewindow", "movewindowv2", "moveworkspacev2", "configreloaded", "openlayer", "closelayer"]
 
     function isCovered(screenName) {
         return covered[screenName] === true
@@ -19,6 +19,17 @@ Item {
 
     function offset(screenName, barHeight) {
         return isCovered(screenName) ? 0 : barHeight
+    }
+
+    function reservedTop(screenName) {
+        const list = Array.isArray(monitors) ? monitors : []
+        const monitor = list.find(m => m.name === screenName)
+        const top = monitor && monitor.reserved ? Number(monitor.reserved[1]) : 0
+        return top > 0 ? top : 0
+    }
+
+    function bottom(screenName, barHeight) {
+        return isCovered(screenName) ? 0 : Math.max(barHeight, reservedTop(screenName))
     }
 
     function below(window) {
@@ -64,7 +75,16 @@ Item {
         function onRawEvent(event) {
             if (root.events.indexOf(event.name) >= 0)
                 settle.restart()
+            if (event.name === "configreloaded")
+                late.restart()
         }
+    }
+
+    Timer {
+        id: late
+
+        interval: 1500
+        onTriggered: root.refresh()
     }
 
     Timer {

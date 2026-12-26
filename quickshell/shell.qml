@@ -393,7 +393,7 @@ ShellRoot {
                 id: frameRoot
                 anchors.fill: parent
 
-                readonly property real panelHeight: barWindow.height
+                readonly property real panelHeight: Math.max(barWindow.height, Modules.BarPlace.reservedTop(modelData.name))
                 readonly property real borderWidth: Modules.Theme.screenBorderWidth
                 readonly property real cornerCurve: Modules.Theme.screenCornerRadius
                 readonly property real railHeight: Math.max(0, height - panelHeight)

@@ -18,7 +18,14 @@ RowLayout {
     readonly property real current: dragging ? dragValue : value
     readonly property real ratio: to > from ? Math.max(0, Math.min(1, (current - from) / (to - from))) : 0
 
+    readonly property string lowText: format(from)
+    readonly property string highText: format(to)
+
     signal moved(real value)
+
+    function format(v) {
+        return (v * scale).toFixed(decimals) + suffix
+    }
 
     function snap(v) {
         const stepped = from + Math.round((v - from) / step) * step
@@ -31,6 +38,14 @@ RowLayout {
         const next = snap(value + direction * step)
         if (next !== value)
             moved(next)
+    }
+
+    TextMetrics {
+        id: widest
+
+        font.family: Theme.monoFamily
+        font.pixelSize: 12
+        text: bar.highText.length >= bar.lowText.length ? bar.highText : bar.lowText
     }
 
     spacing: 12
@@ -118,9 +133,9 @@ RowLayout {
     Text {
         textFormat: Text.PlainText
         objectName: "kitSliderBarValue"
-        Layout.preferredWidth: 56
+        Layout.preferredWidth: Math.max(56, Math.ceil(widest.advanceWidth) + 1)
         horizontalAlignment: Text.AlignRight
-        text: (bar.current * bar.scale).toFixed(bar.decimals) + bar.suffix
+        text: bar.format(bar.current)
         color: Theme.dim
         font.family: Theme.monoFamily
         font.pixelSize: 12

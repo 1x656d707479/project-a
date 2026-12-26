@@ -835,7 +835,7 @@ Item {
         }
 
         margins {
-            top: NotificationSettings.atTop ? BarPlace.offset(screen ? screen.name : "", BarSettings.barHeight) + Theme.toastEdge : 0
+            top: NotificationSettings.atTop ? BarPlace.bottom(screen ? screen.name : "", BarSettings.barHeight) + Theme.toastEdge : 0
             bottom: NotificationSettings.atTop ? 0 : Theme.toastInset
             left: NotificationSettings.atLeft ? Theme.toastInset : 0
             right: NotificationSettings.atLeft ? 0 : Theme.toastInset

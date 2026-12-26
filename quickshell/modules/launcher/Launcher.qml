@@ -138,7 +138,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
 
         property int popupOverlap: 0
-        readonly property int barHeight: BarPlace.offset(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", BarSettings.barHeight)
+        readonly property int barHeight: BarPlace.bottom(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", BarSettings.barHeight)
 
         anchors { top: true }
         margins { top: popup.barHeight - popup.popupOverlap }
