@@ -2,7 +2,13 @@
 
 A QML desktop shell for [Quickshell](https://quickshell.org) and Hyprland: bar, popups, launcher, settings, notifications, screenshots and screen recording. The interface is native in English and Russian.
 
-**This is an alpha.** Expect bugs. It has been used mainly on one Arch laptop.
+## Project status
+
+**This is a very early alpha.** Many parts are unfinished and there are many bugs. It has been used mainly on one Arch-based laptop.
+
+- The interface and the features will change, and new features may appear.
+- One person makes this project in their free time, so updates come when time allows.
+- Bug reports are welcome in the issues. Please include your Hyprland and Quickshell versions and the output of `project-a log`. Check the log for personal data before you post it.
 
 ## Screenshots
 
@@ -59,6 +65,22 @@ project-a-setup
 For `unstable`, use the folder `packaging/project-a-git` instead. `project-a-setup` asks about optional packages, autostart and key bindings. It can start the shell right away; no logout is needed. After an update, run `project-a restart`. To change the keys later, run `project-a-setup --keys`; it also prints the lines for your own Hyprland config.
 
 To see the log, run `project-a log`.
+
+## Planned
+
+This list has no dates, and the order may change.
+
+- Redesign the settings: fewer pages, clearer navigation, and no placeholder pages
+- Redesign the popups
+- Redesign the file manager with all its menus and dialogs
+- Improve the colors taken from the wallpaper
+- Make gradients and transparency look like one surface, and lower their load
+- More customization, including the position of the bar widgets
+- Optional parts: turn off what you do not need, such as the launcher or the file manager
+- Plugins
+- Better support for several monitors, with separate wallpapers
+- Support for niri
+- Translations from the community
 
 ## License
 
