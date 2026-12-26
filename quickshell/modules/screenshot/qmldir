@@ -1,0 +1,23 @@
+module screenshot
+singleton Screenshot 1.0 Screenshot.qml
+singleton ShotEditorState 1.0 ShotEditorState.qml
+CaptureOverlay 1.0 CaptureOverlay.qml
+ShotEditor 1.0 ShotEditor.qml
+ShotCanvas 1.0 ShotCanvas.qml
+ShotMask 1.0 ShotMask.qml
+ShotMenu 1.0 ShotMenu.qml
+RegionOverlay 1.0 RegionOverlay.qml
+ShotToolbar 1.0 ShotToolbar.qml
+ShotTextInput 1.0 ShotTextInput.qml
+ShotMagnifier 1.0 ShotMagnifier.qml
+ShotProbe 1.0 ShotProbe.qml
+ShotImageDialog 1.0 ShotImageDialog.qml
+ShotEmojiDialog 1.0 ShotEmojiDialog.qml
+ShotOutline 1.0 ShotOutline.qml
+ShotCropHandles 1.0 ShotCropHandles.qml
+ShotSwatch 1.0 ShotSwatch.qml
+ShotSelectHandles 1.0 ShotSelectHandles.qml
+ShotSwatches 1.0 ShotSwatches.qml
+ShotMenuButton 1.0 ShotMenuButton.qml
+RulerOverlay 1.0 RulerOverlay.qml
+RulerStrip 1.0 RulerStrip.qml

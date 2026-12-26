@@ -1,0 +1,7 @@
+/project-a/project-a/
+/project-a-git/project-a/
+src/
+pkg/
+.SRCINFO
+*.pkg.tar.zst
+*.log

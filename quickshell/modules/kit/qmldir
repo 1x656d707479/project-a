@@ -1,0 +1,26 @@
+module kit
+KitCard 1.0 KitCard.qml
+KitNote 1.0 KitNote.qml
+KitButton 1.0 KitButton.qml
+KitChip 1.0 KitChip.qml
+KitSwitchRow 1.0 KitSwitchRow.qml
+KitStepper 1.0 KitStepper.qml
+KitField 1.0 KitField.qml
+KitPage 1.0 KitPage.qml
+KitDropdown 1.0 KitDropdown.qml
+KitMarquee 1.0 KitMarquee.qml
+KitSlider 1.0 KitSlider.qml
+KitKeyCapture 1.0 KitKeyCapture.qml
+KitRow 1.0 KitRow.qml
+KitSwitch 1.0 KitSwitch.qml
+KitSliderBar 1.0 KitSliderBar.qml
+KitSection 1.0 KitSection.qml
+KitPageHeader 1.0 KitPageHeader.qml
+KitDialog 1.0 KitDialog.qml
+KitTile 1.0 KitTile.qml
+KitQr 1.0 KitQr.qml
+KitColorDialog 1.0 KitColorDialog.qml
+KitPulse 1.0 KitPulse.qml
+KitTab 1.0 KitTab.qml
+KitIconButton 1.0 KitIconButton.qml
+singleton KeyNames 1.0 KeyNames.qml

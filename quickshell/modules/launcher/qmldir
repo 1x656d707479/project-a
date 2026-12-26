@@ -1,0 +1,13 @@
+module launcher
+singleton LauncherState 1.0 LauncherState.qml
+singleton LauncherRegistry 1.0 LauncherRegistry.qml
+singleton NotesState 1.0 NotesState.qml
+singleton PathCompleter 1.0 PathCompleter.qml
+Launcher 1.0 Launcher.qml
+NotesWindow 1.0 NotesWindow.qml
+LauncherActions 1.0 LauncherActions.qml
+LauncherPreview 1.0 LauncherPreview.qml
+singleton LauncherKeys 1.0 LauncherKeys.qml
+singleton LauncherHotkeys 1.0 LauncherHotkeys.qml
+singleton WindowLayout 1.0 WindowLayout.qml
+singleton LauncherScripts 1.0 LauncherScripts.qml

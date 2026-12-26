@@ -1,0 +1,24 @@
+module files
+FileManager 1.0 FileManager.qml
+FilesWindows 1.0 FilesWindows.qml
+FileGlyph 1.0 FileGlyph.qml
+FilesPane 1.0 FilesPane.qml
+FilesPreview 1.0 FilesPreview.qml
+FilesStatusBar 1.0 FilesStatusBar.qml
+FilesContextMenu 1.0 FilesContextMenu.qml
+FilesDialog 1.0 FilesDialog.qml
+FilesAppPicker 1.0 FilesAppPicker.qml
+FilesProperties 1.0 FilesProperties.qml
+FilesSidebar 1.0 FilesSidebar.qml
+FilesToolbar 1.0 FilesToolbar.qml
+FilesView 1.0 FilesView.qml
+FilesChooserBar 1.0 FilesChooserBar.qml
+singleton FilesChooser 1.0 FilesChooser.qml
+singleton FilesIntegration 1.0 FilesIntegration.qml
+singleton FilesState 1.0 FilesState.qml
+singleton FilesOps 1.0 FilesOps.qml
+singleton FilesPlaces 1.0 FilesPlaces.qml
+singleton FilesStyle 1.0 FilesStyle.qml
+singleton FilesApps 1.0 FilesApps.qml
+singleton FilesPaths 1.0 FilesPaths.qml
+singleton FilesDevices 1.0 FilesDevices.qml

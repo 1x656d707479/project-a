@@ -1,0 +1,9 @@
+post_install() {
+    echo "Project A: run 'project-a-setup' as your normal user (dependencies, autostart, key bindings)."
+    echo "Project A: запустите 'project-a-setup' от обычного пользователя (зависимости, автозапуск, клавиши)."
+}
+
+post_upgrade() {
+    echo "Project A: restart the shell to use the new version."
+    echo "Project A: перезапустите оболочку, чтобы заработала новая версия."
+}
